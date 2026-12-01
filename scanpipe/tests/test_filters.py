@@ -307,6 +307,20 @@ class ScanPipeFilterTest(TestCase):
                 "(AND: ('name__icontains', 'default_value'), "
                 "('name__icontains', 'LICENSE'))"
             ),
+            "name:LICENSE default_value": (
+                "(AND: ('name__icontains', 'default_value'), "
+                "('name__icontains', 'LICENSE'))"
+            ),
+            "two words name:LICENSE": (
+                "(AND: (OR: ('name__icontains', 'two'), "
+                "('name__icontains', 'words')), "
+                "('name__icontains', 'LICENSE'))"
+            ),
+            "name:LICENSE two words": (
+                "(AND: (OR: ('name__icontains', 'two'), "
+                "('name__icontains', 'words')), "
+                "('name__icontains', 'LICENSE'))"
+            ),
             'name:"name with spaces"': "(AND: ('name__icontains', 'name with spaces'))",
             "name:'name with spaces'": "(AND: ('name__icontains', 'name with spaces'))",
             "-name:LICENSE -name:NOTICE": (
@@ -364,6 +378,22 @@ class ScanPipeFilterTest(TestCase):
         data = {"search": "path^:dir"}
         filterset = ResourceFilterSet(data=data)
         self.assertEqual(2, len(filterset.qs))
+
+        data = {"search": "readme path^:dir"}
+        filterset = ResourceFilterSet(data=data)
+        self.assertEqual([resource1], list(filterset.qs))
+
+        data = {"search": "path^:dir readme"}
+        filterset = ResourceFilterSet(data=data)
+        self.assertEqual([resource1], list(filterset.qs))
+
+        data = {"search": "dir -extension:.zip"}
+        filterset = ResourceFilterSet(data=data)
+        self.assertEqual([resource1], list(filterset.qs))
+
+        data = {"search": "-extension:.zip dir"}
+        filterset = ResourceFilterSet(data=data)
+        self.assertEqual([resource1], list(filterset.qs))
 
         data = {"search": "'"}  # No closing quotation
         filterset = ResourceFilterSet(data=data)
